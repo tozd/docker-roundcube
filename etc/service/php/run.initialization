@@ -1,6 +1,8 @@
 # Volumes can be mounted empty and owned by root.
 mkdir -p /var/lib/roundcube/db /var/log/roundcube
-chown fcgi-php:fcgi-php /var/lib/roundcube/db /var/log/roundcube
+# The fcgi-php user and group are given their IDs when the image is built, so they can differ between image versions.
+# Files written under IDs of an earlier image version are given to the current fcgi-php user and group.
+find /var/lib/roundcube/db /var/log/roundcube \( ! -user fcgi-php -o ! -group fcgi-php \) -exec chown -h fcgi-php:fcgi-php {} +
 
 # The key is generated only once and stored in the volume, so that users stay logged in
 # when the container is recreated.
